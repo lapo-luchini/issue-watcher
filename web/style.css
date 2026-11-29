@@ -57,7 +57,11 @@ button.primary { background: var(--unread); border-color: var(--unread); color: 
 select, input, textarea { padding: 0.35rem 0.55rem; }
 
 /* Top bar */
-.topbar { padding: 1.5rem 0 0.75rem; border-bottom: 1px solid var(--rule); }
+/* Sticky, so the actions and filters stay at hand while scrolling the list;
+   opaque so rows slide under it, not through it. On short screens it would
+   eat most of the viewport, so there it scrolls away as before. */
+.topbar { position: sticky; top: 0; z-index: 1; padding: 1.5rem 0 0.75rem; background: var(--paper); border-bottom: 1px solid var(--rule); }
+@media (max-height: 36rem) { .topbar { position: static; } }
 .topbar__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
 .topbar__title { margin: 0; font-size: 1.6rem; font-weight: 750; letter-spacing: -0.01em; }
 .topbar__count { margin-left: 0.4rem; font-size: 0.95rem; font-weight: 600; color: var(--unread); }
