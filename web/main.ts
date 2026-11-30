@@ -103,6 +103,8 @@ const App = defineComponent({
       if (document.visibilityState === "visible") refresh();
     }
     onMounted(() => {
+      // The running version, for debugging (git describe of the server's checkout, read from .git).
+      api.info().then((i) => console.log("watcher", i.revision || "unknown revision"), () => {});
       refresh();
       // Hidden tabs refresh too, so the tab's icon and title tell about news while in the background.
       refreshTimer = setInterval(refresh, REFRESH_MS);

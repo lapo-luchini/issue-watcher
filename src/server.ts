@@ -1,13 +1,14 @@
 // HTTP front end: the JSON API of spec section 6 plus the web UI (web/index.html, bundled by Bun
 // on the fly). A thin layer over core/api.ts; the server never touches the store directly.
 import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import index from "../web/index.html";
 import { canonicalIntentFor, createAdapter, urlRecognizer } from "./adapters/index.ts";
 import {
   addItem, changeIntent, getItem, instanceStatus, itemEvents, listItems, markSeen, type ListOptions,
 } from "./core/api.ts";
 import { loadConfig, type InstanceConfig } from "./core/config.ts";
+import { describeFromDisk } from "./core/gitmeta.ts";
 import { loadIntent, type IntentChange } from "./core/intent.ts";
 import type { Adapter, Priority } from "./core/model.ts";
 import { pollAll, type InstanceResult } from "./core/poller.ts";
@@ -58,6 +59,9 @@ export async function startServer(opts: ServerOptions) {
   const allowedHosts = new Set((opts.allowedHosts ?? []).map((h) => withoutPort(h.trim())).filter((h) => h));
   let polling: Promise<void> | null = null;
   let lastPoll: PollReport | null = null;
+  // The running code's revision ("1.1.0-3-g87ec9e4"), for the web UI to log; read once: it is
+  // the code this process runs. Read from .git directly, without the git binary.
+  const info = { revision: describeFromDisk(dirname(import.meta.dir)) };
 
   /** items.yaml is read on every request, so hand edits and `git pull`s show up without a restart. */
   async function intent() {
@@ -212,6 +216,7 @@ export async function startServer(opts: ServerOptions) {
       "/api/status": {
         GET: route(() => json({ instances: instanceStatus(store, config), polling: polling !== null, lastPoll })),
       },
+      "/api/info": { GET: route(() => json(info)) },
       "/api/*": route(() => {
         throw new HttpError(404, "no such API endpoint");
       }),

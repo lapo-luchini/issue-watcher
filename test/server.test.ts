@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { describeFromDisk } from "../src/core/gitmeta.ts";
 import type { Adapter, ItemRef, Snapshot } from "../src/core/model.ts";
 import { itemId, lockHolder, Store } from "../src/core/store.ts";
 import { startServer } from "../src/server.ts";
@@ -132,6 +133,13 @@ test("POST /api/poll runs a poll in the background; status reports it; a second 
   expect(status.polling).toBe(false);
   expect(status.lastPoll).toMatchObject({ error: null, results: [{ instance: "github", ok: true, fetched: 1 }] });
   expect(status.instances[0]).toMatchObject({ id: "github", type: "github", error: null, lastSuccessAt: "2026-11-04T12:00:00.000Z" });
+});
+
+test("GET /api/info reports the code's git revision", async () => {
+  const res = await api("/api/info");
+  expect(res.status).toBe(200);
+  // "" too when this checkout's objects are packed: describeFromDisk itself is tested on fixtures.
+  expect((await res.json()).revision).toBe(describeFromDisk(dirname(import.meta.dir)));
 });
 
 test("POST /api/poll is refused while another process holds the poll lock", async () => {

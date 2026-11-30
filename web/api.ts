@@ -47,4 +47,5 @@ export const api = {
   allSeen: () => call<{ marked: number }>("POST", "/api/seen"),
   poll: () => call<{ started: boolean }>("POST", "/api/poll"),
   status: () => call<Status>("GET", "/api/status"),
+  info: () => call<{ revision: string }>("GET", "/api/info"),
 };
