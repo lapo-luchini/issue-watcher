@@ -20,7 +20,7 @@ bun run watcher poll                           # first real run: records history
 
 The watcher only reads, so give every token read-only access.
 
-- **GitHub**: a **classic** personal access token with just the `notifications` scope:
+- **GitHub**: a *classic* personal access token with just the `notifications` scope:
   public repositories, search and CI status need no scope at all. (Don't pick `public_repo`
   or `repo`: those grant write access. `repo` is only needed to watch private repositories.)
   Fine-grained tokens with "Public repositories (read-only)" access work too, but they cannot
